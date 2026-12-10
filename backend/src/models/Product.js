@@ -25,7 +25,14 @@ const productSchema = new mongoose.Schema(
       type: Date,
       required: [true, 'Purchase date is required'],
       validate: {
-        validator: (value) => value <= new Date(),
+        validator: (value) => {
+          const now = new Date();
+          // A date-only input is parsed as UTC midnight, so a user in a positive
+          // offset zone submits a UTC instant up to a day ahead of UTC "now".
+          // Allow through the start of tomorrow UTC (max real offset is UTC+14).
+          const latest = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+          return value.getTime() <= latest;
+        },
         message: 'Purchase date cannot be in the future',
       },
     },
