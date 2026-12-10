@@ -16,6 +16,12 @@ const countByStatus = (products: Product[]): StatusCounts => ({
   expired: products.filter((p) => p.status === 'expired').length,
 });
 
+// "All" view order: most urgent first. The sort is stable, so the API's
+// soonest-expiry-first order is kept within each group.
+const URGENCY: Record<Status, number> = { expiring: 0, active: 1, expired: 2 };
+const byUrgency = (products: Product[]): Product[] =>
+  [...products].sort((a, b) => URGENCY[a.status] - URGENCY[b.status]);
+
 function App() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<Status | undefined>();
@@ -46,7 +52,7 @@ function App() {
     listProducts({ search, status })
       .then((data) => {
         if (ignore) return;
-        setProducts(data);
+        setProducts(status ? data : byUrgency(data));
         setListVersion((v) => v + 1);
       })
       .catch((err: unknown) => {

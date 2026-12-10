@@ -1,21 +1,33 @@
 import type { Product, Status } from '../types';
 import { formatDate, relativeExpiry, warrantyProgress } from '../utils/date';
 
-const STATUS_STYLES: Record<Status, { label: string; badge: string; bar: string }> = {
+const STATUS_STYLES: Record<
+  Status,
+  { label: string; badge: string; bar: string; row: string; name: string; track: string }
+> = {
   active: {
     label: 'Active',
     badge: 'bg-status-active-bg text-status-active-text',
     bar: 'bg-status-active-text',
+    row: 'hover:bg-cream/60',
+    name: '',
+    track: '',
   },
   expiring: {
     label: 'Expiring',
     badge: 'bg-status-expiring-bg text-status-expiring-text',
     bar: 'bg-status-expiring-text',
+    row: 'bg-status-expiring-bg/25 hover:bg-status-expiring-bg/45',
+    name: '',
+    track: '',
   },
   expired: {
     label: 'Expired',
     badge: 'bg-status-expired-bg text-status-expired-text',
     bar: 'bg-status-expired-text',
+    row: 'hover:bg-cream/60',
+    name: 'text-muted',
+    track: 'opacity-40',
   },
 };
 
@@ -24,9 +36,9 @@ export default function ProductRow({ product }: { product: Product }) {
   const percentUsed = Math.round(warrantyProgress(product) * 100);
 
   return (
-    <li className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-cream/60 sm:grid sm:grid-cols-[minmax(0,1fr)_8rem_16rem] sm:items-center sm:gap-8">
+    <li className={`flex flex-col gap-3 px-5 py-4 transition-colors sm:grid sm:grid-cols-[minmax(0,1fr)_8rem_16rem] sm:items-center sm:gap-8 ${style.row}`}>
       <div className="min-w-0">
-        <p className="truncate font-medium">{product.name}</p>
+        <p className={`truncate font-medium ${style.name}`}>{product.name}</p>
         <p className="truncate text-sm text-muted">
           {[product.category, product.store].filter(Boolean).join(' · ')}
         </p>
@@ -38,7 +50,7 @@ export default function ProductRow({ product }: { product: Product }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percentUsed}
-        className="h-1 overflow-hidden rounded-full bg-line"
+        className={`h-1 overflow-hidden rounded-full bg-line ${style.track}`}
       >
         <div className={`h-full rounded-full ${style.bar}`} style={{ width: `${percentUsed}%` }} />
       </div>
