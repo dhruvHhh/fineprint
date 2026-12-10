@@ -17,6 +17,17 @@
   --color-status-expiring-text: #8A5A12;
   --color-status-expired-bg: #F2DAD3;
   --color-status-expired-text: #8E3B2E;
+
+  --animate-fade-in: fade-in 180ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @layer base {
