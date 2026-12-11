@@ -55,7 +55,7 @@ The one design decision I want to explain: `expiryDate` and `status` are not sto
 
 ## Setup
 
-You need Node.js (22.12 or newer; I used 24) and a MongoDB Atlas cluster.
+You need Node.js (22.12+) and either a MongoDB Atlas cluster or a local MongoDB.
 
 ```bash
 cd backend
@@ -65,6 +65,9 @@ cp .env.example .env    # then put your Atlas connection string in MONGO_URI
 cd ../frontend
 npm install
 ```
+
+- **Atlas:** in Network Access, add your IP (or 0.0.0.0/0). Otherwise the backend hangs for about 30 seconds and then fails to connect.
+- **Local MongoDB:** set `MONGO_URI=mongodb://127.0.0.1:27017/warranty-vault`.
 
 Tip: if the backend fails with `querySrv ECONNREFUSED`, your DNS can't resolve the `mongodb+srv://` address. Use Atlas's standard (non-SRV) `mongodb://` connection string instead, which lists the hosts directly.
 
@@ -104,7 +107,7 @@ I used Code0 in "asks first" mode, so it made a plan before changing anything. I
 
 ## Code0 tasks
 
-My commit history while working on these:
+Code0's Git Tree view of my commits:
 
 ![Git history](docs/screenshots/code0-git-history.jpg)
 
@@ -137,6 +140,6 @@ The 21 backend tests cover create/read/update/delete, field validation, status f
 - Search only matches product names.
 - The backend loads the whole collection before filtering by status. There's no pagination.
 - The future-date check allows "tomorrow" for users in UTC+0. That's the trade-off for accepting "today" in every timezone.
-- Years before 100 AD turn into 1900s in the date maths.
+- If you type a year below 100 (like 0005), the date maths reads it as 1900s.
 - Requests have no timeout.
 - Atlas network access is open (0.0.0.0/0) to make the demo easy to run.
