@@ -1,9 +1,15 @@
+import HttpError from '../HttpError.js';
+
 export const notFoundRoute = (req, res) => {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
 };
 
 // eslint-disable-next-line no-unused-vars
 export const errorHandler = (err, req, res, next) => {
+  if (err instanceof HttpError) {
+    return res.status(err.status).json({ message: err.message });
+  }
+
   if (err.name === 'ValidationError') {
     const errors = {};
     for (const [field, { message }] of Object.entries(err.errors)) errors[field] = message;
