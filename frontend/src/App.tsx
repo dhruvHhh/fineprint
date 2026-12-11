@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ApiError, listProducts } from './api';
 import type { Product, Status } from './types';
 import StatusFilter, { type StatusCounts } from './components/StatusFilter';
 import SearchInput from './components/SearchInput';
 import ProductRow from './components/ProductRow';
+import ProductPanel from './components/ProductPanel';
+import Toast from './components/Toast';
 import { EmptyState, ErrorState, LoadingRows } from './components/ListStates';
 
 const asApiError = (err: unknown): ApiError =>
@@ -31,27 +33,35 @@ function App() {
   const [reloadKey, setReloadKey] = useState(0);
   // Bumped on every fetched result so the list remounts and fades in again.
   const [listVersion, setListVersion] = useState(0);
+  // null = closed; { product: undefined } = adding; { product } = editing.
+  const [panel, setPanel] = useState<{ product?: Product } | null>(null);
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+  // Whatever had focus when the panel opened, to give focus back on close.
+  const panelTrigger = useRef<HTMLElement | null>(null);
 
-  // Unfiltered list, only for the counts in the status filter.
+  // Search-filtered but not status-filtered, so the counts describe the same
+  // products the search is showing, split by status.
   useEffect(() => {
     let ignore = false;
-    listProducts()
+    listProducts({ search })
       .then((data) => {
         if (!ignore) setAllProducts(data);
       })
-      .catch((err: unknown) => {
-        if (!ignore) setError(asApiError(err));
+      .catch(() => {
+        // The counts are decoration: if only this request fails they keep their
+        // last values rather than replacing a list that loaded fine.
       });
     return () => {
       ignore = true;
     };
-  }, [reloadKey]);
+  }, [search, reloadKey]);
 
   useEffect(() => {
     let ignore = false;
     listProducts({ search, status })
       .then((data) => {
         if (ignore) return;
+        setError(null);
         setProducts(status ? data : byUrgency(data));
         setListVersion((v) => v + 1);
       })
@@ -63,10 +73,28 @@ function App() {
     };
   }, [search, status, reloadKey]);
 
+  // Runs once the panel is gone and the page is no longer inert.
+  useEffect(() => {
+    if (!panel) panelTrigger.current?.focus();
+  }, [panel]);
+
   const retry = () => {
     setError(null);
     setProducts(null);
     setReloadKey((k) => k + 1);
+  };
+
+  const openPanel = (product?: Product) => {
+    panelTrigger.current = document.activeElement as HTMLElement | null;
+    setPanel({ product });
+  };
+
+  const handlePanelClose = (message?: string) => {
+    setPanel(null);
+    if (message) {
+      setReloadKey((k) => k + 1);
+      setToast({ id: Date.now(), message });
+    }
   };
 
   let content;
@@ -86,42 +114,49 @@ function App() {
     content = (
       <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
         {products.map((product) => (
-          <ProductRow key={product.id} product={product} />
+          <ProductRow key={product.id} product={product} onOpen={() => openPanel(product)} />
         ))}
       </ul>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[960px] px-6 py-12 sm:py-16">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Warranty Vault</h1>
-          <p className="mt-1 text-muted">Keep track of what's still covered.</p>
-        </div>
-        <button
-          type="button"
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-card transition-colors hover:bg-accent-hover"
-        >
-          Add product
-        </button>
-      </header>
+    <>
+      {/* inert while the panel is open, so keyboard focus can't wander behind it. */}
+      <div inert={panel !== null} className="mx-auto max-w-[960px] px-6 py-12 sm:py-16">
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight">Warranty Vault</h1>
+            <p className="mt-1 text-muted">Keep track of what's still covered.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openPanel()}
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-card transition-colors hover:bg-accent-hover"
+          >
+            Add product
+          </button>
+        </header>
 
-      <main className="mt-10">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <StatusFilter
-            value={status}
-            counts={allProducts && countByStatus(allProducts)}
-            onChange={setStatus}
-          />
-          <SearchInput onSearch={setSearch} />
-        </div>
+        <main className="mt-10">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <StatusFilter
+              value={status}
+              counts={allProducts && countByStatus(allProducts)}
+              onChange={setStatus}
+            />
+            <SearchInput onSearch={setSearch} />
+          </div>
 
-        <div key={products ? listVersion : 'pending'} className="mt-4 animate-fade-in">
-          {content}
-        </div>
-      </main>
-    </div>
+          <div key={products ? listVersion : 'pending'} className="mt-4 animate-fade-in">
+            {content}
+          </div>
+        </main>
+      </div>
+
+      {panel && <ProductPanel product={panel.product} onClose={handlePanelClose} />}
+      {toast && <Toast key={toast.id} message={toast.message} onDone={() => setToast(null)} />}
+    </>
   );
 }
 

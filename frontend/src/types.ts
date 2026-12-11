@@ -1,5 +1,12 @@
 // Mirrors backend/src/models/Product.js — CATEGORIES and STATUSES.
 export type Category = 'Electronics' | 'Appliances' | 'Furniture' | 'Vehicle' | 'Other';
+export const CATEGORIES: readonly Category[] = [
+  'Electronics',
+  'Appliances',
+  'Furniture',
+  'Vehicle',
+  'Other',
+];
 export type Status = 'active' | 'expiring' | 'expired';
 
 /**

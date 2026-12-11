@@ -19,6 +19,11 @@
   --color-status-expired-text: #8E3B2E;
 
   --animate-fade-in: fade-in 180ms ease-out;
+  --animate-fade-out: fade-out 200ms ease-in forwards;
+  --animate-overlay-in: fade-in 200ms ease-out;
+  --animate-overlay-out: fade-out 200ms ease-in forwards;
+  --animate-slide-in: slide-in 200ms ease-out;
+  --animate-slide-out: slide-out 200ms ease-in forwards;
 
   @keyframes fade-in {
     from {
@@ -26,6 +31,33 @@
     }
     to {
       opacity: 1;
+    }
+  }
+
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slide-out {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(100%);
     }
   }
 }

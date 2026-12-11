@@ -49,17 +49,23 @@ const fieldErrorsOf = (body: unknown): Record<string, string> | undefined => {
   return Object.keys(errors).length > 0 ? errors : undefined;
 };
 
+const UNREACHABLE = 'Could not reach the server. Check that the backend is running.';
+
 const request = async (path: string, init?: RequestInit): Promise<unknown> => {
   let res: Response;
   try {
     res = await fetch(path, init);
   } catch {
     // fetch only rejects on a network-level failure, e.g. the backend is down.
-    throw new ApiError(0, 'Could not reach the server. Check that the backend is running.');
+    throw new ApiError(0, UNREACHABLE);
   }
 
   const body = await parseBody(res);
   if (!res.ok) {
+    // Every 5xx from Express carries a JSON `message`. One without a JSON body
+    // came from the dev proxy failing to connect, not from the backend.
+    if (res.status >= 500 && !isRecord(body)) throw new ApiError(0, UNREACHABLE);
+
     throw new ApiError(res.status, messageOf(body, res.status), fieldErrorsOf(body));
   }
   return body;
@@ -82,7 +88,12 @@ export const listProducts = async (
   if (filters.status) params.set('status', filters.status);
 
   const query = params.toString();
-  return (await request(query ? `${BASE}?${query}` : BASE)) as Product[];
+  const data = await request(query ? `${BASE}?${query}` : BASE);
+  // A 2xx with an unparseable body reaches here as undefined; without this the
+  // cast would hand the caller a non-array and strand it in a loading state.
+  if (!Array.isArray(data)) throw new ApiError(0, 'The server returned an unexpected response.');
+
+  return data as Product[];
 };
 
 export const createProduct = async (input: ProductInput): Promise<Product> =>

@@ -53,3 +53,22 @@ export const warrantyProgress = (product: Product): number => {
   const end = Date.parse(product.expiryDate);
   return Math.min(1, Math.max(0, (Date.now() - start) / (end - start)));
 };
+
+/** Today's date in the user's own timezone, as "YYYY-MM-DD" (the date input format). */
+export const todayISODate = (): string => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+};
+
+/**
+ * Expiry for a "YYYY-MM-DD" purchase date, as an ISO string. Same rule as the
+ * backend's expiryDate virtual: add the months, then clamp to the last day of
+ * the target month (31 Jan + 1 month → 28/29 Feb).
+ */
+export const expiryFrom = (purchaseDate: string, months: number): string => {
+  const [year, month, day] = purchaseDate.split('-').map(Number);
+  const lastDayOfTargetMonth = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month - 1 + months, Math.min(day, lastDayOfTargetMonth))).toISOString();
+};

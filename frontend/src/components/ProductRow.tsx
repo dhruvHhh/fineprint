@@ -31,38 +31,56 @@ const STATUS_STYLES: Record<
   },
 };
 
-export default function ProductRow({ product }: { product: Product }) {
+interface Props {
+  product: Product;
+  onOpen: () => void;
+}
+
+export default function ProductRow({ product, onOpen }: Props) {
   const style = STATUS_STYLES[product.status];
   const percentUsed = Math.round(warrantyProgress(product) * 100);
 
   return (
-    <li className={`flex flex-col gap-3 px-5 py-4 transition-colors sm:grid sm:grid-cols-[minmax(0,1fr)_8rem_16rem] sm:items-center sm:gap-8 ${style.row}`}>
-      <div className="min-w-0">
-        <p className={`truncate font-medium ${style.name}`}>{product.name}</p>
-        <p className="truncate text-sm text-muted">
-          {[product.category, product.store].filter(Boolean).join(' · ')}
-        </p>
-      </div>
-
+    <li>
       <div
-        role="progressbar"
-        aria-label="Warranty used"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percentUsed}
-        className={`h-1 overflow-hidden rounded-full bg-line ${style.track}`}
+        role="button"
+        tabIndex={0}
+        onClick={onOpen}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onOpen();
+          }
+        }}
+        className={`flex cursor-pointer flex-col gap-3 px-5 py-4 transition-colors focus-visible:-outline-offset-2 sm:grid sm:grid-cols-[minmax(0,1fr)_8rem_16rem] sm:items-center sm:gap-8 ${style.row}`}
       >
-        <div className={`h-full rounded-full ${style.bar}`} style={{ width: `${percentUsed}%` }} />
-      </div>
-
-      <div className="flex items-center justify-between gap-4 sm:justify-end">
-        <div className="sm:text-right">
-          <p className="whitespace-nowrap text-sm font-medium">{relativeExpiry(product)}</p>
-          <p className="text-xs text-muted tabular-nums">{formatDate(product.expiryDate)}</p>
+        <div className="min-w-0">
+          <p className={`truncate font-medium ${style.name}`}>{product.name}</p>
+          <p className="truncate text-sm text-muted">
+            {[product.category, product.store].filter(Boolean).join(' · ')}
+          </p>
         </div>
-        <span className={`w-20 shrink-0 rounded-full py-0.5 text-center text-xs font-medium ${style.badge}`}>
-          {style.label}
-        </span>
+
+        <div
+          role="progressbar"
+          aria-label="Warranty used"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percentUsed}
+          className={`h-1 overflow-hidden rounded-full bg-line ${style.track}`}
+        >
+          <div className={`h-full rounded-full ${style.bar}`} style={{ width: `${percentUsed}%` }} />
+        </div>
+
+        <div className="flex items-center justify-between gap-4 sm:justify-end">
+          <div className="sm:text-right">
+            <p className="whitespace-nowrap text-sm font-medium">{relativeExpiry(product)}</p>
+            <p className="text-xs text-muted tabular-nums">{formatDate(product.expiryDate)}</p>
+          </div>
+          <span className={`w-20 shrink-0 rounded-full py-0.5 text-center text-xs font-medium ${style.badge}`}>
+            {style.label}
+          </span>
+        </div>
       </div>
     </li>
   );
