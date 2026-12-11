@@ -13,6 +13,7 @@ I buy stuff, put the bill somewhere, and forget about it. Then something breaks 
 - Search by product name
 - Live "Covered until …" preview in the form while you type
 - Validation on both the frontend and the backend, with errors shown under each field
+- The API rejects unknown fields and query parameters with a clear 400
 - Clear error states, e.g. a "could not reach the server" message with a Retry button when the backend is down
 
 ## Tech stack
@@ -29,8 +30,10 @@ backend/
   src/
     models/        Product schema, validation, expiryDate/status virtuals
     controllers/   request handlers
+    services/      database queries, filtering, sorting, 404s
     routes/        /api/products routes
     middleware/    404 and error handler (always JSON with a message)
+    HttpError.js   error class that carries an HTTP status
     server.js      connects to MongoDB, starts the server
     seed.js        sample data
   tests/           API tests
@@ -41,6 +44,8 @@ frontend/
     api.ts         fetch calls + ApiError
     types.ts       Product types matching the API
 ```
+
+A request goes routes → controllers (HTTP only: input checks, status codes) → services (database work) → model, and every error goes through one error handler, so they all have the same shape.
 
 | Method | Route | What it does |
 |---|---|---|
@@ -88,7 +93,7 @@ npm run dev
 Then open http://localhost:5173. The frontend calls `/api`, and Vite forwards that to the backend on port 5000.
 
 - `npm run seed` (in `backend`) adds 10 sample products with a mix of statuses. **It deletes everything in the products collection first.**
-- `npm test` (in `backend`) runs the 21 API tests. The first run downloads a MongoDB binary (about 880 MB), so it takes a few minutes. After that it's quick.
+- `npm test` (in `backend`) runs the 23 API tests. The first run downloads a MongoDB binary (about 880 MB), so it takes a few minutes. After that it's quick.
 
 ## Screenshots
 
@@ -118,7 +123,7 @@ I asked for the Mongoose model with validation and the expiry/status virtuals. I
 At 00:21 IST on 11 Dec, `"2026-12-11"` got a 400 while `"2026-12-10"` worked. I only gave Code0 the symptom. It traced it to date-only strings being read as UTC midnight (05:30 IST), and suggested allowing dates up to the start of tomorrow in UTC. My first re-test still failed, which confused me until it turned out an old server process was still running the old code. After a clean restart, I got 201 / 400 / 400 for today / tomorrow / 2030.
 
 ### 3. Backend tests
-I asked for tests with `node:test`, supertest and mongodb-memory-server. It froze the clock with mock timers for the date tests, and I asked it to add a 30-day boundary test (29 days → expiring, 31 → active). I checked the boundary maths by hand. 21/21 tests pass.
+I asked for tests with `node:test`, supertest and mongodb-memory-server. It froze the clock with mock timers for the date tests, and I asked it to add a 30-day boundary test (29 days → expiring, 31 → active). I checked the boundary maths by hand. 21/21 tests pass (23 now, after I added unknown-input checks).
 
 ![Backend tests task](docs/screenshots/code0-tests-task.jpg)
 
@@ -132,7 +137,7 @@ With the backend stopped, the UI showed "unexpected response (HTTP 500)" instead
 
 ## Testing
 
-The 21 backend tests cover create/read/update/delete, field validation, status filtering, search (including special characters), error responses (bad id, unknown route), month-end expiry dates, the timezone fix and the 30-day "expiring" boundary. I tested the UI by hand: adding, editing and deleting products, validation errors, and stopping the backend to check the error message and that the app recovers once it's back.
+The 23 backend tests cover create/read/update/delete, field validation, status filtering, search (including special characters), error responses (bad id, unknown route), rejecting unknown fields and query parameters, month-end expiry dates, the timezone fix and the 30-day "expiring" boundary. I tested the UI by hand: adding, editing and deleting products, validation errors, and stopping the backend to check the error message and that the app recovers once it's back.
 
 ## Known limitations
 
@@ -143,3 +148,11 @@ The 21 backend tests cover create/read/update/delete, field validation, status f
 - If you type a year below 100 (like 0005), the date maths reads it as 1900s.
 - Requests have no timeout.
 - Atlas network access is open (0.0.0.0/0) to make the demo easy to run.
+
+## Left out on purpose
+
+- No `/api/v1` versioning. There's only one client; I'd add it before any breaking change.
+- Plain JSON responses instead of a `{ data, meta }` envelope, to keep the client simple.
+- PUT with the full form instead of PATCH, and no ETags or idempotency keys, since it's single-user.
+- No rate limiting. It's meant to run locally.
+- The frontend repeats the backend's validation rules and expiry maths so the form gives instant feedback. The backend is still the source of truth.
