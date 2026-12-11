@@ -43,14 +43,16 @@ function App() {
   // products the search is showing, split by status.
   useEffect(() => {
     let ignore = false;
-    listProducts({ search })
-      .then((data) => {
+    const loadCounts = async () => {
+      try {
+        const data = await listProducts({ search });
         if (!ignore) setAllProducts(data);
-      })
-      .catch(() => {
+      } catch {
         // The counts are decoration: if only this request fails they keep their
         // last values rather than replacing a list that loaded fine.
-      });
+      }
+    };
+    loadCounts();
     return () => {
       ignore = true;
     };
@@ -58,16 +60,18 @@ function App() {
 
   useEffect(() => {
     let ignore = false;
-    listProducts({ search, status })
-      .then((data) => {
+    const loadList = async () => {
+      try {
+        const data = await listProducts({ search, status });
         if (ignore) return;
         setError(null);
         setProducts(status ? data : byUrgency(data));
         setListVersion((v) => v + 1);
-      })
-      .catch((err: unknown) => {
+      } catch (err: unknown) {
         if (!ignore) setError(asApiError(err));
-      });
+      }
+    };
+    loadList();
     return () => {
       ignore = true;
     };
