@@ -75,6 +75,16 @@ describe('Products API', () => {
       assert.match(res.body.errors.warrantyMonths, /at least 1 month/);
     });
 
+    it('rejects an unknown body field and creates nothing', async () => {
+      const res = await request(app)
+        .post('/api/products')
+        .send(validProduct({ colour: 'red' }));
+
+      assert.equal(res.status, 400);
+      assert.equal(res.body.message, 'Unknown field: colour');
+      assert.equal(await Product.countDocuments(), 0);
+    });
+
     it('clamps a month-end expiry: 2025-01-31 + 1 month is 2025-02-28', async () => {
       const res = await request(app)
         .post('/api/products')
@@ -122,6 +132,13 @@ describe('Products API', () => {
 
       assert.equal(res.status, 400);
       assert.match(res.body.message, /Status must be one of/);
+    });
+
+    it('rejects an unknown query parameter', async () => {
+      const res = await request(app).get('/api/products?sort=name');
+
+      assert.equal(res.status, 400);
+      assert.equal(res.body.message, 'Unknown query parameter: sort');
     });
 
     it('searches names case-insensitively', async () => {

@@ -1,9 +1,21 @@
 import Product, { STATUSES } from '../models/Product.js';
 import HttpError from '../HttpError.js';
 
+const BODY_FIELDS = ['name', 'category', 'purchaseDate', 'warrantyMonths', 'store', 'notes'];
+const QUERY_PARAMS = ['search', 'status'];
+
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Mongoose would silently drop unknown keys; a 400 tells the client about its typo.
+const rejectUnknownKeys = (input, allowed, kind) => {
+  const unknown = Object.keys(input ?? {}).filter((key) => !allowed.includes(key));
+  if (unknown.length > 0) {
+    throw new HttpError(400, `Unknown ${kind}${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}`);
+  }
+};
+
 export const getProducts = async (req, res) => {
+  rejectUnknownKeys(req.query, QUERY_PARAMS, 'query parameter');
   const { search, status } = req.query;
 
   if (status !== undefined && !STATUSES.includes(status)) {
@@ -26,11 +38,13 @@ export const getProduct = async (req, res) => {
 };
 
 export const createProduct = async (req, res) => {
+  rejectUnknownKeys(req.body, BODY_FIELDS, 'field');
   const product = await Product.create(req.body ?? {});
   res.status(201).json(product);
 };
 
 export const updateProduct = async (req, res) => {
+  rejectUnknownKeys(req.body, BODY_FIELDS, 'field');
   const product = await Product.findByIdAndUpdate(req.params.id, req.body ?? {}, {
     returnDocument: 'after',
     runValidators: true,
