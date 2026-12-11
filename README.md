@@ -133,7 +133,7 @@ I asked for `types.ts` and `api.ts` based on the real backend code. It read the 
 ![API client task](docs/screenshots/code0-api-client-task.jpg)
 
 ### 5. Frontend review and error handling
-With the backend stopped, the UI showed "unexpected response (HTTP 500)" instead of "could not reach the server", because the Vite proxy turns a refused connection into a 500. Code0 fixed that and its review found 9 issues. I chose 5 to fix (including the error screen staying up after the backend came back) and tested each one by hand. The other 4 are listed under known limitations.
+With the backend stopped, the UI showed "unexpected response (HTTP 500)" instead of "could not reach the server", because the Vite proxy turns a refused connection into a 500. Code0 fixed that and its review found 9 issues. I chose 5 to fix (including the error screen staying up after the backend came back) and tested each one by hand. The other 4 I left alone: two are listed under known limitations, and the other two can't happen with the current validation.
 
 ## Testing
 
