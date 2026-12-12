@@ -130,7 +130,7 @@ function App() {
       <div inert={panel !== null} className="mx-auto max-w-[960px] px-6 py-12 sm:py-16">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Warranty Vault</h1>
+            <h1 className="text-3xl font-semibold tracking-tight">Fineprint</h1>
             <p className="mt-1 text-muted">Keep track of what's still covered.</p>
           </div>
           <button

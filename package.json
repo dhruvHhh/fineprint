@@ -1,5 +1,5 @@
 {
-  "name": "warranty-vault",
+  "name": "fineprint",
   "private": true,
   "scripts": {
     "build": "npm ci --prefix backend && npm ci --prefix frontend --include=dev && npm run build --prefix frontend",
