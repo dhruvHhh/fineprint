@@ -171,6 +171,10 @@ I used Code0 in "asks first" mode for 5 tasks, so it showed me a plan before cha
 | 4 | Frontend types and API client | Code-Zero | It read the backend first and caught that an empty `?status=` returns 400. |
 | 5 | Frontend review | Code-Zero + PR Reviewer | Fixed the proxy-500 message. It found 9 issues; I chose 5 to fix and tested each one by hand. |
 
+My commit history in Code0's Git Tree view. Every commit uses Conventional Commits, one change per commit.
+
+<img src="docs/screenshots/code0-git-history.jpg" alt="Code0's Git Tree view of my commits, newest first, each message starting with docs:, refactor:, chore:, feat: or fix:">
+
 **What I learned:** Code0 is really good at reading the existing code before writing anything, and at tracing a bug back to its real cause. But I still had to check things myself. It couldn't know an old server was still running during my re-test, and it was my call which review findings were worth fixing. I treat its output as a first draft that I review and test.
 
 <details>
@@ -179,8 +183,6 @@ I used Code0 in "asks first" mode for 5 tasks, so it showed me a plan before cha
 <img src="docs/screenshots/code0-tests-task.jpg" alt="Code0 working on the backend tests task">
 <br><br>
 <img src="docs/screenshots/code0-api-client-task.jpg" alt="Code0 working on the frontend types and API client task">
-<br><br>
-<img src="docs/screenshots/code0-git-history.jpg" alt="Code0's Git Tree view of my commits">
 </details>
 
 The full record, with what I asked for, how Code0 helped and what I checked myself, is in [docs/code0-log.md](docs/code0-log.md).
