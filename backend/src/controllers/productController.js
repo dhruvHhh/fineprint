@@ -13,6 +13,13 @@ const rejectUnknownKeys = (input, allowed, kind) => {
   }
 };
 
+// express.json() also accepts arrays: [] would otherwise create nothing with a
+// 201, or reach the update as an aggregation pipeline and fail with a 500.
+const checkBody = (body) => {
+  if (Array.isArray(body)) throw new HttpError(400, 'Request body must be a JSON object');
+  rejectUnknownKeys(body, BODY_FIELDS, 'field');
+};
+
 export const getProducts = async (req, res) => {
   rejectUnknownKeys(req.query, QUERY_PARAMS, 'query parameter');
   const { search, status } = req.query;
@@ -29,12 +36,12 @@ export const getProduct = async (req, res) => {
 };
 
 export const createProduct = async (req, res) => {
-  rejectUnknownKeys(req.body, BODY_FIELDS, 'field');
+  checkBody(req.body);
   res.status(201).json(await productService.createProduct(req.body ?? {}));
 };
 
 export const updateProduct = async (req, res) => {
-  rejectUnknownKeys(req.body, BODY_FIELDS, 'field');
+  checkBody(req.body);
   res.json(await productService.updateProduct(req.params.id, req.body ?? {}));
 };
 

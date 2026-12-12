@@ -85,6 +85,13 @@ describe('Products API', () => {
       assert.equal(await Product.countDocuments(), 0);
     });
 
+    it('rejects a JSON array body', async () => {
+      const res = await request(app).post('/api/products').send([]);
+
+      assert.equal(res.status, 400);
+      assert.equal(res.body.message, 'Request body must be a JSON object');
+    });
+
     it('clamps a month-end expiry: 2025-01-31 + 1 month is 2025-02-28', async () => {
       const res = await request(app)
         .post('/api/products')
@@ -214,6 +221,15 @@ describe('Products API', () => {
 
       assert.equal(res.status, 400);
       assert.match(res.body.errors.warrantyMonths, /at least 1 month/);
+    });
+
+    it('rejects a JSON array body', async () => {
+      const created = await Product.create(validProduct());
+
+      const res = await request(app).put(`/api/products/${created._id}`).send([]);
+
+      assert.equal(res.status, 400);
+      assert.equal(res.body.message, 'Request body must be a JSON object');
     });
   });
 
