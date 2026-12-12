@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const CATEGORIES = ['Electronics', 'Appliances', 'Furniture', 'Vehicle', 'Other'];
+const CATEGORIES = ['Electronics', 'Appliances', 'Furniture', 'Vehicle', 'Other'];
 export const STATUSES = ['active', 'expiring', 'expired'];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
