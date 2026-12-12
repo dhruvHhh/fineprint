@@ -123,7 +123,7 @@ npm run dev                 # http://localhost:5173
 Then open http://localhost:5173. The frontend calls `/api`, and Vite forwards that to the backend on port 5000.
 
 - **Atlas:** in Network Access, add your IP (or 0.0.0.0/0). Otherwise the backend hangs for about 30 seconds and then fails to connect.
-- **Local MongoDB:** set `MONGO_URI=mongodb://127.0.0.1:27017/warranty-vault`.
+- **Local MongoDB:** set `MONGO_URI=mongodb://127.0.0.1:27017/fineprint`.
 - **`querySrv ECONNREFUSED`:** your DNS can't resolve the `mongodb+srv://` address. Use Atlas's standard (non-SRV) `mongodb://` connection string instead, which lists the hosts directly.
 
 **Sample data.** `npm run seed` (in `backend`) adds 10 sample products with a mix of statuses. **It deletes everything in the products collection first.**
@@ -166,7 +166,7 @@ I used Code0 in "asks first" mode for 5 tasks, so it showed me a plan before cha
 | # | Task | Agent | What happened |
 | --- | --- | --- | --- |
 | 1 | Product model | Code-Zero | Done. I checked month-end clamping by hand and spotted a timezone edge case for later. |
-| 2 | Today's date rejected as "future" | Code-Zero | Reproduced live at 00:21 IST. Code0 found the UTC-midnight cause. My first re-test hit a stale server; after a clean restart, fixed and re-verified. |
+| 2 | Today's date rejected as "future" | Code-Zero | Reproduced live at 00:21 IST. Code0 found the UTC-midnight cause and fixed the check. My first re-test hit a stale server; after a clean restart, the fix worked. |
 | 3 | Backend API tests | Code-Zero + Test Writer | 21 tests with a frozen clock. I asked for a 30-day boundary test and checked the maths by hand. |
 | 4 | Frontend types and API client | Code-Zero | It read the backend first and caught that an empty `?status=` returns 400. |
 | 5 | Frontend review | Code-Zero + PR Reviewer | Fixed the proxy-500 message. It found 9 issues; I chose 5 to fix and tested each one by hand. |
@@ -195,7 +195,7 @@ The 25 backend tests cover create/read/update/delete, field validation, status f
 
 - No login yet, so it's a single-user app.
 - No pagination. The backend loads all products before filtering by status, which is fine for a personal list but wouldn't scale to thousands of items.
-- The future-date check accepts "tomorrow" for users in UTC+0. That's the trade-off for accepting "today" in every timezone.
+- The future-date check is a little loose: depending on your timezone and time of day, it can accept a date one or two days ahead. That's the trade-off for always accepting "today".
 - Atlas accepts connections from any IP, because Render's free tier doesn't have a fixed IP. A paid setup would restrict this.
 
 ## What I'd add next

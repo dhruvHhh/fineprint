@@ -30,7 +30,7 @@ I used Code0 in "asks first" mode, so it showed me a plan before changing any co
 - My first re-test still failed, which confused me. It turned out an old server process was still running the old code. After I stopped it and started the server again, I made sure the right process was answering.
 - Real API requests after the fix: 201 / 400 / 400 for `2026-12-11` / `2026-12-12` / `2030-01-01`.
 
-**Result:** a small fix in one function. Known limitation: a user in UTC+0 can enter tomorrow's date.
+**Result:** a small fix in one function. Known limitation: the check is a little loose. Depending on your timezone and time of day, it can accept a date one or two days ahead. That's the trade-off for always accepting "today".
 
 ## Task 3: Backend API tests
 
