@@ -4,6 +4,10 @@ A small web app to keep track of the warranties on things I own.
 
 I buy stuff, put the bill somewhere, and forget about it. Then something breaks a month after the warranty ran out and I find out I could have got it repaired for free. Warranty Vault is my fix for that: I add a product once, and it shows me what's still covered and what's about to run out.
 
+**Live demo:** https://warranty-vault-1660.onrender.com
+
+It's on Render's free tier, so if nobody has opened it for a while, the first load takes about a minute while the server wakes up.
+
 ## Features
 
 - Add, edit and delete products (name, category, purchase date, warranty months, store, notes)
@@ -22,6 +26,7 @@ I buy stuff, put the bill somewhere, and forget about it. Then something breaks 
 - **Backend:** Node.js + Express 5.3
 - **Frontend:** React 19.2 + TypeScript 5.9, Vite 7.3, Tailwind CSS 4.3
 - **Tests:** `node:test` + supertest 7.3 + mongodb-memory-server 12.0
+- **Hosting:** Render (app), MongoDB Atlas (database)
 
 ## How it's structured
 
@@ -94,6 +99,16 @@ Then open http://localhost:5173. The frontend calls `/api`, and Vite forwards th
 
 - `npm run seed` (in `backend`) adds 10 sample products with a mix of statuses. **It deletes everything in the products collection first.**
 - `npm test` (in `backend`) runs the 25 API tests. The first run downloads a MongoDB binary (about 880 MB), so it takes a few minutes. After that it's quick.
+
+## Deployment
+
+The app runs as one Render web service. In production, Express also serves the built React app, so the frontend and the API share one domain and no CORS is needed.
+
+- Build command: `npm run build` (installs both apps and builds the frontend)
+- Start command: `npm start`
+- Environment variables: `NODE_ENV=production` and `MONGO_URI`
+
+You can try the production build locally the same way: run `npm run build` in the repo root, then `npm start` with `NODE_ENV=production`, and open http://localhost:5000.
 
 ## Screenshots
 
