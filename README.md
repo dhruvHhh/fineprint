@@ -1,6 +1,6 @@
 <div align="center">
 
-# Warranty Vault
+# Fineprint
 
 **Know what's still covered.**
 
@@ -20,13 +20,9 @@
 
 <br>
 
-I buy stuff, put the bill somewhere, and forget about it. Then something breaks a month after the warranty ran out, and I find out I could have got it repaired for free. Warranty Vault is my fix for that: I add a product once, and it shows me what's still covered and what's about to run out.
+I buy stuff, put the bill somewhere, and forget about it. Then something breaks a month after the warranty ran out, and I find out I could have got it repaired for free. Fineprint is my fix for that: I add a product once, and it shows me what's still covered and what's about to run out.
 
 The live demo is on Render's free tier, so if nobody has opened it for a while, the first load takes about a minute while the server wakes up.
-
-<p align="center">
-  <img src="docs/screenshots/app-list.png" alt="The product list: status filter with counts, a search box, and each product with its category, store, a warranty-used bar, time left and a status badge, expiring ones first" width="100%">
-</p>
 
 ## Features
 
@@ -196,14 +192,13 @@ The 25 backend tests cover create/read/update/delete, field validation, status f
 ## Known limitations
 
 - No login yet, so it's a single-user app.
-- Search only matches product names.
 - No pagination. The backend loads all products before filtering by status, which is fine for a personal list but wouldn't scale to thousands of items.
 - The future-date check accepts "tomorrow" for users in UTC+0. That's the trade-off for accepting "today" in every timezone.
 - Atlas accepts connections from any IP, because Render's free tier doesn't have a fixed IP. A paid setup would restrict this.
 
 ## What I'd add next
 
-- Login, so each person has their own vault
+- Login, so each person has their own list
 - Email reminders a week before a warranty expires
 - Pagination and sorting options on the list API
 - Versioned routes (`/api/v1`) and rate limiting before opening the API to other clients

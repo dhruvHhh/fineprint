@@ -1,6 +1,6 @@
 # Code0 log
 
-This is the full record of the 5 tasks I did with Code0 while building Warranty Vault. For each task: what I asked for, how Code0 helped, what I checked myself, and how it ended.
+This is the full record of the 5 tasks I did with Code0 while building Fineprint. For each task: what I asked for, how Code0 helped, what I checked myself, and how it ended.
 
 I used Code0 in "asks first" mode, so it showed me a plan before changing any code. I read each plan, approved it, and then checked the result myself.
 
