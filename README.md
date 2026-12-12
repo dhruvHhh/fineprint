@@ -171,7 +171,7 @@ I used Code0 in "asks first" mode for 5 tasks, so it showed me a plan before cha
 | 4 | Frontend types and API client | Code-Zero | It read the backend first and caught that an empty `?status=` returns 400. |
 | 5 | Frontend review | Code-Zero + PR Reviewer | Fixed the proxy-500 message. It found 9 issues; I chose 5 to fix and tested each one by hand. |
 
-My commit history in Code0's Git Tree view. Every commit uses Conventional Commits, one change per commit.
+My commit history in Code0's Git Tree view. Every commit uses Conventional Commits.
 
 <img src="docs/screenshots/code0-git-history.jpg" alt="Code0's Git Tree view of my commits, newest first, each message starting with docs:, refactor:, chore:, feat: or fix:">
 
