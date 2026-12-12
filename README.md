@@ -93,7 +93,7 @@ npm run dev
 Then open http://localhost:5173. The frontend calls `/api`, and Vite forwards that to the backend on port 5000.
 
 - `npm run seed` (in `backend`) adds 10 sample products with a mix of statuses. **It deletes everything in the products collection first.**
-- `npm test` (in `backend`) runs the 23 API tests. The first run downloads a MongoDB binary (about 880 MB), so it takes a few minutes. After that it's quick.
+- `npm test` (in `backend`) runs the 25 API tests. The first run downloads a MongoDB binary (about 880 MB), so it takes a few minutes. After that it's quick.
 
 ## Screenshots
 
@@ -123,7 +123,7 @@ I asked for the Mongoose model with validation and the expiry/status virtuals. I
 At 00:21 IST on 11 Dec, `"2026-12-11"` got a 400 while `"2026-12-10"` worked. I only gave Code0 the symptom. It traced it to date-only strings being read as UTC midnight (05:30 IST), and suggested allowing dates up to the start of tomorrow in UTC. My first re-test still failed, which confused me until it turned out an old server process was still running the old code. After a clean restart, I got 201 / 400 / 400 for today / tomorrow / 2030.
 
 ### 3. Backend tests
-I asked for tests with `node:test`, supertest and mongodb-memory-server. It froze the clock with mock timers for the date tests, and I asked it to add a 30-day boundary test (29 days → expiring, 31 → active). I checked the boundary maths by hand. 21/21 tests pass (23 now, after I added unknown-input checks).
+I asked for tests with `node:test`, supertest and mongodb-memory-server. It froze the clock with mock timers for the date tests, and I asked it to add a 30-day boundary test (29 days → expiring, 31 → active). I checked the boundary maths by hand. 21/21 tests pass (25 now, after I added unknown-input checks).
 
 ![Backend tests task](docs/screenshots/code0-tests-task.jpg)
 
@@ -137,7 +137,7 @@ With the backend stopped, the UI showed "unexpected response (HTTP 500)" instead
 
 ## Testing
 
-The 23 backend tests cover create/read/update/delete, field validation, status filtering, search (including special characters), error responses (bad id, unknown route), rejecting unknown fields and query parameters, month-end expiry dates, the timezone fix and the 30-day "expiring" boundary. I tested the UI by hand: adding, editing and deleting products, validation errors, and stopping the backend to check the error message and that the app recovers once it's back.
+The 25 backend tests cover create/read/update/delete, field validation, status filtering, search (including special characters), error responses (bad id, unknown route), rejecting unknown fields, query parameters and array bodies, month-end expiry dates, the timezone fix and the 30-day "expiring" boundary. I tested the UI by hand: adding, editing and deleting products, validation errors, and stopping the backend to check the error message and that the app recovers once it's back.
 
 ## Known limitations
 
